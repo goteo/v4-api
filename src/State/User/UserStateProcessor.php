@@ -40,6 +40,12 @@ class UserStateProcessor implements ProcessorInterface
         /** @var User */
         $user = $this->autoMapper->map($data, $user);
 
+        // AutoMapper skips nulls; explicit null clears the banner
+        if ($data instanceof UserUpdationDto
+            && (new \ReflectionProperty($data, 'banner'))->isInitialized($data) && $data->banner === null) {
+            $user->setBanner(null);
+        }
+
         if (isset($data->password)) {
             $user->setPassword($this->userPasswordHasher->hashPassword($user, $data->password));
         }

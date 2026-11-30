@@ -113,6 +113,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Account
     private ?string $avatar = null;
 
     /**
+     * URL to the banner image of this User.
+     */
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $banner = null;
+
+    /**
      * A list of URLs provided by the User.\
      * e.g: social profiles, personal website.
      *
@@ -394,6 +400,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Account
     public function setAvatar(?string $avatar): static
     {
         $this->avatar = $avatar;
+
+        return $this;
+    }
+
+    public function getBanner(): ?string
+    {
+        return $this->banner;
+    }
+
+    public function setBanner(?string $banner): static
+    {
+        $this->banner = $banner;
 
         return $this;
     }
