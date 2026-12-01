@@ -114,6 +114,12 @@ class UserApiResource
     public string $avatar;
 
     /**
+     * URL to the banner image of this User.
+     */
+    #[Assert\Url()]
+    public ?string $banner = null;
+
+    /**
      * Is this User for an individual acting on their own or a group of individuals?
      */
     #[API\ApiProperty(securityPostDenormalize: 'is_granted("USER_EDIT", previous_object)')]

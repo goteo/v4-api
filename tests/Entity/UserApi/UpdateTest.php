@@ -97,6 +97,66 @@ class UpdateTest extends ApiTestCase
         ], Response::HTTP_UNPROCESSABLE_ENTITY);
     }
 
+    private function patchBanner(?string $banner, int $expectedCode = Response::HTTP_OK): void
+    {
+        $user = TestUser::get();
+
+        $this->request('PATCH', \sprintf('/v4/users/%d', $user->getId()), [
+            'headers' => $this->withAuthHeader($user),
+            'json' => ['banner' => $banner],
+        ], $expectedCode);
+    }
+
+    private function getPublicUser(): array
+    {
+        return $this->request('GET', \sprintf('/v4/users/%s', TestUser::get()->getHandle()), [], Response::HTTP_OK)->toArray();
+    }
+
+    public function testUpdateBanner(): void
+    {
+        $this->patchBanner('https://example.com/banner.jpg');
+        $this->assertJsonContains(['banner' => 'https://example.com/banner.jpg']);
+
+        $this->assertSame('https://example.com/banner.jpg', $this->getPublicUser()['banner']);
+    }
+
+    public function testRemoveBanner(): void
+    {
+        $this->patchBanner('https://example.com/banner.jpg');
+        $this->patchBanner(null);
+
+        $this->assertArrayNotHasKey('banner', $this->getPublicUser());
+    }
+
+    public function testUpdateOtherFieldKeepsBanner(): void
+    {
+        $user = TestUser::get();
+        $this->patchBanner('https://example.com/banner.jpg');
+
+        $this->request('PATCH', \sprintf('/v4/users/%d', $user->getId()), [
+            'headers' => $this->withAuthHeader($user),
+            'json' => ['description' => 'x'],
+        ], Response::HTTP_OK);
+
+        $this->assertSame('https://example.com/banner.jpg', $this->getPublicUser()['banner']);
+    }
+
+    public function testUpdateBannerInvalidUrl(): void
+    {
+        $this->patchBanner('not a url', Response::HTTP_UNPROCESSABLE_ENTITY);
+    }
+
+    public function testUpdateBannerOtherUserForbidden(): void
+    {
+        $user = TestUser::get();
+        $other = UserFactory::createOne(['handle' => 'other_user', 'email' => 'other@example.com']);
+
+        $this->request('PATCH', \sprintf('/v4/users/%d', $user->getId()), [
+            'headers' => $this->withAuthHeader($other),
+            'json' => ['banner' => 'https://example.com/banner.jpg'],
+        ], Response::HTTP_FORBIDDEN);
+    }
+
     public function testPrivateFieldsHiddenFromOthers(): void
     {
         $user = TestUser::get();

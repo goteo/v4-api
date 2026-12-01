@@ -49,6 +49,12 @@ final class UserUpdationDto
     public string $avatar;
 
     /**
+     * URL to the banner image of this User. Send `null` to remove it.
+     */
+    #[Assert\Url()]
+    public ?string $banner;
+
+    /**
      * Is this User for an individual acting on their own or a group of individuals?
      */
     public UserType $type;
