@@ -206,6 +206,72 @@ class GetAllTest extends ProjectTestCase
         $this->testGetAllByParam('title', 'Free Software Project', 'Education');
     }
 
+    public function testGetAllByTitleWords()
+    {
+        $attributes = ['owner' => TestUser::get(), 'territory' => new Territory('ES')];
+        $project = ProjectFactory::createOne([...$attributes, 'title' => 'Las 6 de Suiza']);
+        ProjectFactory::createOne([...$attributes, 'title' => 'Otro proyecto']);
+
+        $response = $this->request($this->getMethod(), self::BASE_URI.'?title='.\urlencode('las suiza'));
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_OK);
+
+        $responseData = json_decode($response->getContent(), true);
+        $this->assertCount(1, $responseData['member']);
+        $this->assertSame($project->getId(), $responseData['member'][0]['id']);
+    }
+
+    public function testGetAllByTitleWithLanguage()
+    {
+        $attributes = ['owner' => TestUser::get(), 'territory' => new Territory('ES')];
+        $project = ProjectFactory::createOne([...$attributes, 'title' => 'Las 6 de Suiza']);
+        ProjectFactory::createOne([...$attributes, 'title' => 'Otro proyecto']);
+
+        $response = $this->request(
+            $this->getMethod(),
+            self::BASE_URI.'?title='.\urlencode('las suiza'),
+            ['headers' => ['Accept-Language' => 'ca']]
+        );
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_OK);
+
+        $responseData = json_decode($response->getContent(), true);
+        $this->assertSame([$project->getId()], \array_column($responseData['member'], 'id'));
+    }
+
+    public function testGetAllByTitleShortWords()
+    {
+        $attributes = ['owner' => TestUser::get(), 'territory' => new Territory('ES')];
+        $project = ProjectFactory::createOne([...$attributes, 'title' => 'Las 6 de Suiza']);
+        ProjectFactory::createOne([...$attributes, 'title' => 'Otro proyecto de 7']);
+
+        $response = $this->request($this->getMethod(), self::BASE_URI.'?title='.\urlencode('6 de'));
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_OK);
+
+        $responseData = json_decode($response->getContent(), true);
+        $this->assertSame([$project->getId()], \array_column($responseData['member'], 'id'));
+    }
+
+    public function testGetAllByTitleOrdersByRelevance()
+    {
+        $attributes = ['owner' => TestUser::get(), 'territory' => new Territory('ES')];
+        $best = ProjectFactory::createOne([...$attributes, 'title' => 'Montañas de Suiza']);
+        $other = ProjectFactory::createOne([...$attributes, 'title' => 'Ríos de Suiza']);
+        // A word present in every row has zero relevance in InnoDB FULLTEXT
+        ProjectFactory::createOne([...$attributes, 'title' => 'Otro proyecto']);
+
+        $response = $this->request($this->getMethod(), self::BASE_URI.'?title='.\urlencode('montañas suiza'));
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_OK);
+
+        $responseData = json_decode($response->getContent(), true);
+        $this->assertSame(
+            [$best->getId(), $other->getId()],
+            \array_column($responseData['member'], 'id')
+        );
+    }
+
     public function testGetAllByCategoryWithInvalidCategory()
     {
         $category = 'invalid_category';
