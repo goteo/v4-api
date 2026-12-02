@@ -36,6 +36,7 @@ doctrine:
             string_functions:
                 INSTR: DoctrineExtensions\Query\Mysql\Instr
                 JSON_CONTAINS: DoctrineExtensions\Query\Mysql\JsonContains
+                MATCH: App\Doctrine\MatchAgainstFunction
         controller_resolver:
             auto_mapping: false
 

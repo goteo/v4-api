@@ -22,6 +22,7 @@ use App\Entity\Project\ProjectDeadline;
 use App\Entity\Project\ProjectStatus;
 use App\Entity\Project\ProjectVideo;
 use App\Entity\Territory;
+use App\Filter\FulltextFilter;
 use App\Library\Link;
 use App\Mapping\Transformer\BudgetMapTransformer;
 use App\Money\Totalization\TotalizedMoney;
@@ -115,9 +116,10 @@ class ProjectApiResource
     public UserApiResource $owner;
 
     /**
-     * Main headline for the Project.
+     * Main headline for the Project.\
+     * Filtering by title is a word based search, results are sorted by relevance.
      */
-    #[API\ApiFilter(filterClass: SearchFilter::class, strategy: 'partial')]
+    #[API\ApiFilter(filterClass: FulltextFilter::class)]
     #[Assert\NotBlank()]
     public string $title;
 

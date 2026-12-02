@@ -29,6 +29,7 @@ use Gedmo\Mapping\Annotation as Gedmo;
 
 #[MapProvider(EntityMapProvider::class)]
 #[ORM\Index(fields: ['migratedId'])]
+#[ORM\Index(fields: ['title'], flags: ['fulltext'])]
 #[ORM\Entity(repositoryClass: ProjectRepository::class)]
 class Project implements UserOwnedInterface, AccountingOwnerInterface, LocalizedInterface
 {
