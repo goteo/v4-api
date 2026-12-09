@@ -1,0 +1,3 @@
+#!/bin/sh
+# Same as post-checkout, for the files a merge or pull changed.
+exec "$(dirname "$0")/post-checkout" ORIG_HEAD HEAD 1

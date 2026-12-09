@@ -1,0 +1,30 @@
+#!/bin/sh
+# Clear the API cache after git changes files (see README "Debugging").
+# Docker Desktop shows changed files to the container a few seconds late, and a
+# request in that window caches the old code for good. So wait until the
+# container sees the same files as the host, then clear the cache.
+[ "$3" = 1 ] || exit 0
+container=goteo-api-php
+docker container inspect -f '{{.State.Running}}' $container 2>/dev/null | grep -q true || exit 0
+
+files=$(git diff --name-only "$1" "$2")
+[ -n "$files" ] || exit 0
+
+checksums='for f; do if [ -f "$f" ]; then sha1sum "$f"; else echo "missing  $f"; fi; done'
+host=$(sh -c "$checksums" sh $files)
+tries=60
+until [ "$(docker exec -w /app $container sh -c "$checksums" sh $files)" = "$host" ]; do
+    tries=$((tries - 1))
+    if [ $tries = 0 ]; then
+        echo "post-checkout: the container did not see the new files after 60s, run: docker restart $container && docker compose exec php rm -rf var/cache/dev" >&2
+        exit 0
+    fi
+    sleep 1
+done
+
+# Restart first: php-fpm's opcache may still hold the old classes and would
+# cache them again. Then delete the cache dir: when the code changed,
+# cache:clear rebuilds the container, finds it fresh and keeps the old pools.
+docker restart $container >/dev/null &&
+    docker exec $container rm -rf var/cache/dev ||
+    echo "post-checkout: API cache not cleared, run: docker restart $container && docker compose exec php rm -rf var/cache/dev" >&2
