@@ -79,6 +79,9 @@ docker compose exec php bin/console league:oauth2-server:generate-keypair
 # Install and generate JavaScript assets
 npm install
 npm run build
+
+# Docker Desktop only: clear the API cache automatically after git changes files
+git config core.hooksPath .githooks
 ```
 
 ## Usage
@@ -152,4 +155,14 @@ docker compose exec php composer install
 
 # Database schema has changed
 docker compose exec php bin/console doctrine:migrations:migrate
+```
+
+### 3. The API serves code from the previous branch.
+
+After a `git checkout` or `git pull` the API might keep using cached code of the previous branch, failing with 500 errors that do not show up in the tests (e.g. `Can't get a way to read the property "x"` for a property that no longer exists). Docker Desktop shows changed files to the container a few seconds late, and a request in that window caches the old code until the cache is deleted. `bin/console cache:clear` does not always fix it.
+
+The `.githooks/post-checkout` and `.githooks/post-merge` hooks wait until the container sees the new files, restart it and delete the cache. Only Docker Desktop needs them, Docker Engine sees file changes at once. Enable them once with `git config core.hooksPath .githooks`. They print a warning if they fail. Otherwise, or after a rebase, run by hand:
+
+```shell
+docker restart goteo-api-php && docker compose exec php rm -rf var/cache/dev
 ```
