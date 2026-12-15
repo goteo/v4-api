@@ -25,6 +25,7 @@ trait RedocExtensionsTrait
                     'User',
                     'Person',
                     'Organization',
+                    'Promoter',
                 ],
             ],
             [
