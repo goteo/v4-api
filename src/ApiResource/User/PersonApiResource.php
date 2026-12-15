@@ -33,7 +33,8 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
             fromProperty: 'person',
             description: 'User identifier'
         ),
-    ]
+    ],
+    cacheHeaders: ['public' => false, 'max_age' => 0, 'no_store' => true],
 )]
 #[API\Get()]
 #[API\Patch(

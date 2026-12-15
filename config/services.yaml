@@ -96,6 +96,20 @@ services:
         arguments:
             - !tagged 'app.service.scout.processor'
 
+    AsyncAws\S3\S3Client:
+        arguments:
+            $configuration:
+                endpoint: '%env(PRIVATE_STORAGE_ENDPOINT)%'
+                region: '%env(PRIVATE_STORAGE_REGION)%'
+                accessKeyId: '%env(PRIVATE_STORAGE_ACCESS_KEY)%'
+                accessKeySecret: '%env(PRIVATE_STORAGE_SECRET_KEY)%'
+                pathStyleEndpoint: 'true'
+            $httpClient: '@http_client'
+
+    App\Service\PrivateStorageService:
+        arguments:
+            $bucket: '%env(PRIVATE_STORAGE_BUCKET)%'
+
     App\State\QueryBuilderExtractor:
         arguments:
             - !tagged 'api_platform.doctrine.orm.query_extension.collection'
@@ -120,3 +134,19 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+when@test:
+    services:
+        # Keeps tests from reaching the actual storage: every request gets an empty 200 response
+        app.test.storage_http_client:
+            class: Symfony\Component\HttpClient\MockHttpClient
+
+        AsyncAws\S3\S3Client:
+            arguments:
+                $configuration:
+                    endpoint: 'http://storage.test'
+                    region: 'test'
+                    accessKeyId: 'test'
+                    accessKeySecret: 'test'
+                    pathStyleEndpoint: 'true'
+                $httpClient: '@app.test.storage_http_client'
