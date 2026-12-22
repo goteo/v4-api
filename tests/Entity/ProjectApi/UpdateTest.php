@@ -32,6 +32,44 @@ class UpdateTest extends ProjectTestCase
         $this->assertResponseIsSuccessful();
     }
 
+    public function testUpdateWithMaxLengthSubtitle(): void
+    {
+        $this->createTestProjectOptimized();
+
+        $this->request($this->getMethod(), $this->getUri(1), [
+            'headers' => $this->withAuthHeader(TestUser::get()),
+            'json' => ['subtitle' => \str_repeat('a', 255)],
+        ]);
+
+        $this->assertResponseIsSuccessful();
+    }
+
+    public function testUpdateWithTooLongSubtitle(): void
+    {
+        $this->createTestProjectOptimized();
+
+        $this->request($this->getMethod(), $this->getUri(1), [
+            'headers' => $this->withAuthHeader(TestUser::get()),
+            'json' => ['subtitle' => \str_repeat('a', 256)],
+        ]);
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        $this->assertJsonContains(['violations' => [['propertyPath' => 'subtitle']]]);
+    }
+
+    public function testUpdateWithTooLongTitle(): void
+    {
+        $this->createTestProjectOptimized();
+
+        $this->request($this->getMethod(), $this->getUri(1), [
+            'headers' => $this->withAuthHeader(TestUser::get()),
+            'json' => ['title' => \str_repeat('a', 256)],
+        ]);
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        $this->assertJsonContains(['violations' => [['propertyPath' => 'title']]]);
+    }
+
     public function testUpdateUnauthorized(): void
     {
         $this->createTestProjectOptimized();

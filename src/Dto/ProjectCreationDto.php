@@ -21,7 +21,7 @@ class ProjectCreationDto
      */
     #[Assert\NotBlank()]
     #[Assert\Regex('/[a-zA-Z]{1,}/')]
-    #[Assert\Length(min: 3)]
+    #[Assert\Length(min: 3, max: 255)]
     #[NotExisting(Project::class, 'title')]
     public string $title;
 
@@ -29,6 +29,7 @@ class ProjectCreationDto
      * Secondary headline for the Project.
      */
     #[Assert\NotBlank()]
+    #[Assert\Length(max: 255)]
     public string $subtitle;
 
     /**
