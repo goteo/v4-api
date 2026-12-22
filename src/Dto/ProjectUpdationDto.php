@@ -25,12 +25,13 @@ class ProjectUpdationDto
      * Main headline for the Project.
      */
     #[Assert\Regex('/[a-zA-Z]{1,}/')]
-    #[Assert\Length(min: 3)]
+    #[Assert\Length(min: 3, max: 255)]
     public string $title;
 
     /**
      * Secondary headline for the Project.
      */
+    #[Assert\Length(max: 255)]
     public string $subtitle;
 
     /**
