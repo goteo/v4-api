@@ -61,4 +61,11 @@ class ThemeApiResource
     #[API\ApiProperty()]
     #[API\ApiFilter(SearchFilter::class, strategy: 'partial')]
     public string $name;
+
+    /**
+     * A longer description of what this Theme is about.
+     */
+    #[Assert\Length(max: 2000)]
+    #[API\ApiProperty()]
+    public ?string $description = null;
 }
